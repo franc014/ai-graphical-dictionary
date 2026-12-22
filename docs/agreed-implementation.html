@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Coding Atlas — Agreed Implementation</title>
+  <meta name="description" content="A one-page summary of the agreed implementation for AI Coding Atlas: the 71 concepts, six laboratory zones, flagship lessons, 2.5D atlas, local progress, architecture, tests, and release boundaries.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fffdf8'/%3E%3Cpath d='M14 42 32 10l18 32-18-8-18 8Z' fill='%232758d7'/%3E%3Ccircle cx='32' cy='30' r='7' fill='%23f4c84a'/%3E%3Cpath d='M21 48h22' stroke='%2317222b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("atlas-summary-theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (error) {}
+  </script>
+  <style>
+    :root {
+      --paper: #f7f4ed;
+      --surface: #fffdf8;
+      --surface-2: #efeae0;
+      --ink: #17222b;
+      --muted: #56636b;
+      --line: #d6d0c4;
+      --line-strong: #a9a192;
+      --frame-border: #17222b;
+      --accent: #1f4bbd;
+      --cobalt: #2758d7;
+      --vermilion: #e65a3c;
+      --yellow: #f4c84a;
+      --mint: #bce6d7;
+      --focus: #1f4bbd;
+      --shadow-ink: #17222b;
+      --button-bg: #2758d7;
+      --button-fg: #fffdf8;
+      --button-hover: #1e48b8;
+      --note-bg: #fbf1cf;
+      --note-line: #c9b36a;
+      --code-bg: #ece6da;
+      --font-sans: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --paper: #121b22;
+      --surface: #1b2831;
+      --surface-2: #22323c;
+      --ink: #f7f4ed;
+      --muted: #b6c2c4;
+      --line: #354751;
+      --line-strong: #5c707b;
+      --frame-border: #52616a;
+      --accent: #93b4ff;
+      --cobalt: #7ea2ff;
+      --vermilion: #ff8b73;
+      --yellow: #f4c84a;
+      --mint: #9edcc7;
+      --focus: #f4c84a;
+      --shadow-ink: #060b0f;
+      --button-bg: #2758d7;
+      --button-fg: #fffdf8;
+      --button-hover: #3a6bea;
+      --note-bg: #2e2b1e;
+      --note-line: #5a5130;
+      --code-bg: #0e161c;
+      color-scheme: dark;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html {
+        scroll-behavior: smooth;
+      }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    ::selection {
+      background: var(--yellow);
+      color: #17222b;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 0.07em;
+      text-underline-offset: 0.2em;
+    }
+
+    a:hover {
+      color: var(--ink);
+    }
+
+    .skip-link:hover,
+    .skip-link:focus {
+      color: var(--paper);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      margin-top: 0;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0.7rem 0;
+      max-width: 72ch;
+    }
+
+    ul,
+    ol {
+      max-width: 72ch;
+    }
+
+    li {
+      margin: 0.4rem 0;
+    }
+
+    li::marker {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    strong {
+      font-weight: 600;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      z-index: 100;
+      top: 0.75rem;
+      left: 1rem;
+      transform: translateY(-200%);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.55rem 0.85rem;
+      border-radius: 6px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .wrap {
+      width: min(100% - 2.5rem, 1180px);
+      margin-inline: auto;
+    }
+
+    /* Masthead */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding-block: 0.8rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--ink);
+      text-decoration: none;
+      flex: 0 0 auto;
+    }
+
+    .brand-mark {
+      width: 2.15rem;
+      height: 2.15rem;
+      display: block;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      margin-left: auto;
+    }
+
+    .top-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.35rem 0;
+    }
+
+    .top-nav a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-decoration-color: var(--cobalt);
+      text-underline-offset: 5px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex: 0 0 auto;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 0.42rem 0.8rem;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--ink);
+    }
+
+    .theme-toggle:active {
+      transform: translateY(1px);
+    }
+
+    .theme-toggle svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
+    .theme-toggle .icon-sun {
+      display: none;
+    }
+
+    :root[data-theme="dark"] .theme-toggle .icon-sun {
+      display: block;
+    }
+
+    :root[data-theme="dark"] .theme-toggle .icon-moon {
+      display: none;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: center;
+      padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.9rem, 6.5vw, 5.25rem);
+      line-height: 0.92;
+      letter-spacing: -0.035em;
+      margin: 0;
+      max-width: 10ch;
+    }
+
+    .hero-sub {
+      font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0.9rem 0 0;
+    }
+
+    .hero-lead {
+      color: var(--muted);
+      font-size: 1.04rem;
+      max-width: 56ch;
+      margin-top: 1.1rem;
+    }
+
+    .hero-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.01em;
+      color: var(--muted);
+      margin: 1.1rem 0 0;
+    }
+
+    .hero-meta span {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .hero-meta span + span::before {
+      content: "";
+      margin: 0;
+    }
+
+    .hero-meta span:not(:last-child)::after {
+      content: " ·";
+      color: var(--line-strong);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem 1.25rem;
+      margin-top: 1.6rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--button-bg);
+      color: var(--button-fg);
+      border: 1px solid var(--frame-border);
+      border-radius: 10px;
+      padding: 0.72rem 1.1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 4px 5px 0 var(--shadow-ink);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      color: var(--button-fg);
+      background: var(--button-hover);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 7px 0 var(--shadow-ink);
+    }
+
+    .btn-primary:active {
+      transform: translate(1px, 2px);
+      box-shadow: 2px 2px 0 var(--shadow-ink);
+    }
+
+    .btn-primary svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .link-secondary {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .source-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 1.4rem;
+    }
+
+    /* Hero atlas figure */
+    .atlas-figure {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--frame-border);
+      border-radius: 16px;
+      padding: 1.15rem;
+      box-shadow: 6px 7px 0 var(--shadow-ink);
+    }
+
+    .zone-rail {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.35rem;
+      max-width: none;
+    }
+
+    .zone-rail li {
+      position: relative;
+      margin: 0;
+      animation: rail-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--i, 0) * 55ms);
+    }
+
+    .zone-rail li:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: calc(0.6rem + 1.1rem);
+      top: calc(0.5rem + 2.2rem);
+      bottom: -0.35rem;
+      width: 1.5px;
+      background: var(--line-strong);
+    }
+
+    .rail-link {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.5rem 0.6rem;
+      border-radius: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .rail-link:hover {
+      color: var(--ink);
+      background: var(--surface-2);
+      transform: translateX(2px);
+    }
+
+    .rail-icon {
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fffdf8;
+      background: var(--zone-color);
+      box-shadow: 2px 2px 0 var(--shadow-ink);
+    }
+
+    .rail-icon svg {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+
+    .rail-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    .rail-text strong {
+      font-size: 0.95rem;
+    }
+
+    .rail-text span {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    .rail-count {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .atlas-figure figcaption {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    @keyframes rail-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .zone-model { --zone-color: #2758d7; }
+    .zone-context { --zone-color: #1f7a68; }
+    .zone-agent { --zone-color: #8a5a00; }
+    .zone-reliability { --zone-color: #b3402a; }
+    .zone-continuity { --zone-color: #4b48b8; }
+    .zone-human { --zone-color: #26657f; }
+
+    /* Spec strip */
+    .spec-strip {
+      border-block: 1px solid var(--line);
+      padding-block: 1.5rem;
+    }
+
+    .spec-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.1rem 2rem;
+      max-width: none;
+    }
+
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      margin: 0;
+    }
+
+    .spec-key {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .spec-val {
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    /* Main layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+      padding-block: 2.5rem 4.5rem;
+    }
+
+    .toc {
+      position: sticky;
+      top: 5.5rem;
+    }
+
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.6rem;
+    }
+
+    .toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      max-width: none;
+    }
+
+    .toc li {
+      margin: 0;
+    }
+
+    .toc a {
+      display: block;
+      padding: 0.34rem 0.5rem;
+      border-radius: 7px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.35;
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      color: var(--ink);
+      background: var(--surface-2);
+    }
+
+    .toc a[aria-current="true"] {
+      color: var(--accent);
+      font-weight: 600;
+      background: var(--surface);
+    }
+
+    .doc {
+      max-width: 860px;
+      min-width: 0;
+    }
+
+    .doc section {
+      scroll-margin-top: 6rem;
+      padding-top: 1.6rem;
+      border-top: 1px solid var(--line);
+      margin-top: 3rem;
+    }
+
+    .doc section:first-child {
+      margin-top: 0;
+    }
+
+    .doc section:last-child {
+      margin-bottom: 0;
+    }
+
+    .doc h2 {
+      font-size: clamp(1.7rem, 2.8vw, 2.2rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.8rem;
+    }
+
+    .doc h3 {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      margin: 1.8rem 0 0.55rem;
+    }
+
+    .doc .format h3,
+    .doc .format h4,
+    .doc .mode h3,
+    .doc .mode h4 {
+      margin: 0 0 0.35rem;
+      font-size: 1.05rem;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    .doc .format h4 {
+      font-size: 1rem;
+    }
+
+    .lede {
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .callout {
+      margin: 1.2rem 0;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--note-line);
+      border-radius: 12px;
+      background: var(--note-bg);
+    }
+
+    .callout p {
+      margin: 0;
+    }
+
+    .callout p + p {
+      margin-top: 0.5rem;
+    }
+
+    .callout-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .callout-title svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    /* Zones */
+    .zones-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.2rem;
+    }
+
+    .zone-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.05rem 1.05rem 1.15rem;
+      scroll-margin-top: 6rem;
+    }
+
+    .zone-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .zone-icon {
+      flex: 0 0 auto;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: #fffdf8;
+      background: var(--zone-color);
+    }
+
+    .zone-icon svg {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+
+    .zone-head > div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .zone-card h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .zone-sub {
+      margin: 0.15rem 0 0;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: var(--muted);
+      max-width: none;
+    }
+
+    .zone-count {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+      padding-top: 0.2rem;
+    }
+
+    .chips {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      max-width: none;
+    }
+
+    .chips li {
+      margin: 0;
+      font-size: 0.79rem;
+      line-height: 1.3;
+      padding: 0.2rem 0.55rem;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    /* Curriculum */
+    .sequence {
+      list-style: none;
+      counter-reset: step;
+      margin: 1rem 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      max-width: none;
+    }
+
+    .sequence li {
+      counter-increment: step;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin: 0;
+      padding: 0.48rem 0.6rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.25;
+    }
+
+    .sequence li::before {
+      content: counter(step, decimal-leading-zero);
+      flex: 0 0 auto;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .format-grid,
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .format,
+    .mode {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.05rem 1.1rem;
+    }
+
+    .format p,
+    .mode p {
+      margin: 0.35rem 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .format ul,
+    .format ol,
+    .mode ul {
+      margin: 0.5rem 0 0;
+      font-size: 0.9rem;
+    }
+
+    .stages {
+      columns: 2;
+      column-gap: 1.2rem;
+      margin: 0.6rem 0 0;
+      padding-left: 1.2rem;
+      font-size: 0.87rem;
+      max-width: none;
+    }
+
+    .stages li {
+      margin: 0.25rem 0;
+      break-inside: avoid;
+    }
+
+    /* Sources */
+    .source-list {
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+      display: grid;
+      gap: 0.8rem;
+      max-width: none;
+    }
+
+    .source-list li {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .source-title {
+      display: block;
+      font-weight: 600;
+    }
+
+    .source-meta {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: 1px solid var(--line);
+      padding-block: 1.6rem 2.5rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+
+    .footer-inner p {
+      margin: 0;
+    }
+
+    .footer-inner a {
+      color: var(--muted);
+    }
+
+    .footer-inner a:hover {
+      color: var(--ink);
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .hero h1 {
+        max-width: 12ch;
+      }
+
+      .atlas-figure {
+        max-width: 560px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .toc {
+        position: static;
+        padding: 0.9rem 1rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      .toc ul {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .toc a {
+        padding: 0.28rem 0.6rem;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 0.79rem;
+      }
+
+      .toc a[aria-current="true"] {
+        background: var(--surface-2);
+        border-color: var(--accent);
+      }
+
+      .spec-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .masthead {
+        position: static;
+      }
+
+      .doc section,
+      .zone-card {
+        scroll-margin-top: 1.5rem;
+      }
+
+      .masthead-inner {
+        flex-wrap: wrap;
+        gap: 0.7rem 1rem;
+      }
+
+      .brand {
+        order: 1;
+      }
+
+      .theme-toggle {
+        order: 2;
+        margin-left: auto;
+      }
+
+      .top-nav {
+        order: 3;
+        flex-basis: 100%;
+        margin-left: 0;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .zones-grid,
+      .format-grid,
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sequence {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        width: min(100% - 1.75rem, 1180px);
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.7rem, 15vw, 3.6rem);
+      }
+
+      .atlas-figure {
+        padding: 0.85rem;
+        box-shadow: 4px 5px 0 var(--shadow-ink);
+      }
+
+      .zone-rail li:not(:last-child)::before {
+        left: calc(0.4rem + 1rem);
+        top: calc(0.45rem + 2rem);
+      }
+
+      .rail-link {
+        grid-template-columns: 2rem minmax(0, 1fr) auto;
+        gap: 0.55rem;
+        padding: 0.45rem 0.4rem;
+      }
+
+      .rail-icon {
+        width: 2rem;
+        height: 2rem;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.1rem 0.5rem;
+      }
+
+      .hero-meta span {
+        white-space: normal;
+      }
+
+      .hero-meta span:not(:last-child)::after {
+        content: " ·";
+        color: var(--line-strong);
+      }
+
+      .spec-list {
+        grid-template-columns: 1fr;
+      }
+
+      .sequence {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .zone-rail li {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media print {
+      .masthead,
+      .toc,
+      .hero-actions {
+        display: none;
+      }
+
+      body {
+        background: #fff;
+        color: #000;
+      }
+
+      .wrap {
+        width: 100%;
+      }
+
+      .layout {
+        display: block;
+      }
+
+      .atlas-figure,
+      .zone-card,
+      .format,
+      .mode,
+      .source-list li {
+        background: #fff;
+        box-shadow: none;
+      }
+
+      a {
+        color: #000;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="#top" aria-label="AI Coding Atlas summary, back to top">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <rect width="64" height="64" rx="16" fill="var(--surface)"/>
+          <path d="M14 42 32 10l18 32-18-8-18 8Z" fill="#2758d7"/>
+          <circle cx="32" cy="30" r="7" fill="#f4c84a"/>
+          <path d="M21 48h22" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">AI Coding Atlas</span>
+          <span class="brand-sub">Agreed implementation</span>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="Page sections">
+        <a href="#plan">Plan</a>
+        <a href="#zones">Zones</a>
+        <a href="#curriculum">Curriculum</a>
+        <a href="#build">Build</a>
+        <a href="#sources">Sources</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" title="Toggle dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+        <span>Dark theme</span>
+      </button>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">AI Coding Atlas</h1>
+          <p class="hero-sub">The agreed implementation, on one page.</p>
+          <p class="hero-lead">A static-first learning site that helps experienced developers see how AI coding systems fit together — and learn the vocabulary one concept at a time. It combines a searchable dictionary, a 2.5D relationship atlas, guided paths, interactive lessons, deterministic quizzes, and a browser-local Lab Notebook.</p>
+          <p class="hero-meta"><span>Summarized from docs/specs/ai-coding-atlas.md</span><span>71 concepts</span><span>6 laboratory zones</span><span>no account required</span></p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="./specs/ai-coding-atlas.md">
+              Read the agreed spec
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="link-secondary" href="#curriculum">Jump to the 15-step path</a>
+          </div>
+          <p class="source-note">Status: proposed product specification. No implementation is present in the repository yet; work starts from scratch against this agreed spec.</p>
+        </div>
+
+        <figure class="atlas-figure" aria-labelledby="atlas-caption">
+          <ol class="zone-rail">
+            <li style="--i: 0">
+              <a class="rail-link" href="#zone-model-engine">
+                <span class="rail-icon zone-model" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v2M12 3v2M15 3v2M9 19v2M12 19v2M15 19v2M3 9h2M3 12h2M3 15h2M19 9h2M19 12h2M19 15h2"/></svg>
+                </span>
+                <span class="rail-text"><strong>Model Engine</strong><span>How generation works</span></span>
+                <span class="rail-count">15 concepts</span>
+              </a>
+            </li>
+            <li style="--i: 1">
+              <a class="rail-link" href="#zone-context-chamber">
+                <span class="rail-icon zone-context" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M8 13h5M8 16h8"/></svg>
+                </span>
+                <span class="rail-text"><strong>Context Chamber</strong><span>What the model can perceive now</span></span>
+                <span class="rail-count">7 concepts</span>
+              </a>
+            </li>
+            <li style="--i: 2">
+              <a class="rail-link" href="#zone-agent-workshop">
+                <span class="rail-icon zone-agent" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/><circle cx="12" cy="12" r="2"/></svg>
+                </span>
+                <span class="rail-text"><strong>Agent Workshop</strong><span>How models act through software</span></span>
+                <span class="rail-count">13 concepts</span>
+              </a>
+            </li>
+            <li style="--i: 3">
+              <a class="rail-link" href="#zone-reliability-observatory">
+                <span class="rail-icon zone-reliability" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 14 4-4"/><circle cx="12" cy="14" r="1.5"/></svg>
+                </span>
+                <span class="rail-text"><strong>Reliability Observatory</strong><span>Why outputs and long sessions fail</span></span>
+                <span class="rail-count">9 concepts</span>
+              </a>
+            </li>
+            <li style="--i: 4">
+              <a class="rail-link" href="#zone-continuity-lab">
+                <span class="rail-icon zone-continuity" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="8" y="4" width="11" height="14" rx="2"/><path d="M5 8v10a2 2 0 0 0 2 2h9"/><path d="M11 9h5M11 12h5"/></svg>
+                </span>
+                <span class="rail-text"><strong>Continuity Lab</strong><span>How work survives context boundaries</span></span>
+                <span class="rail-count">14 concepts</span>
+              </a>
+            </li>
+            <li style="--i: 5">
+              <a class="rail-link" href="#zone-human-control-room">
+                <span class="rail-icon zone-human" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+                </span>
+                <span class="rail-text"><strong>Human Control Room</strong><span>How people steer and verify work</span></span>
+                <span class="rail-count">13 concepts</span>
+              </a>
+            </li>
+          </ol>
+          <figcaption id="atlas-caption">The six original laboratory zones organize all 71 concepts. Select a zone to see its concepts below.</figcaption>
+        </figure>
+      </section>
+    </div>
+
+    <div class="wrap">
+      <section class="spec-strip" aria-label="Agreed implementation at a glance">
+        <dl class="spec-list">
+          <div class="spec-item">
+            <dt class="spec-key">Product</dt>
+            <dd class="spec-val">AI Coding Atlas — a hybrid reference and course</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-key">Audience</dt>
+            <dd class="spec-val">Experienced software developers new to AI coding</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-key">Scope</dt>
+            <dd class="spec-val">71 concepts in 6 zones: 15 flagship lessons + 56 mini-lessons</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-key">Identity</dt>
+            <dd class="spec-val">Tactile toy laboratory; light-first with an optional dark theme</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-key">Privacy</dt>
+            <dd class="spec-val">No accounts or personal tracking; progress stays in the browser</dd>
+          </div>
+          <div class="spec-item">
+            <dt class="spec-key">Delivery</dt>
+            <dd class="spec-val">Static Astro site for Cloudflare Pages; publish only with owner approval</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <div class="wrap layout">
+      <aside class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <nav aria-label="Table of contents">
+          <ul>
+            <li><a href="#plan">Product and editorial model</a></li>
+            <li><a href="#zones">Six laboratory zones</a></li>
+            <li><a href="#curriculum">Curriculum and lessons</a></li>
+            <li><a href="#explore">Explore and related concepts</a></li>
+            <li><a href="#design">Visual identity and motion</a></li>
+            <li><a href="#progress">Assessment, progress, privacy</a></li>
+            <li><a href="#build">Architecture and release</a></li>
+            <li><a href="#tests">Testing strategy</a></li>
+            <li><a href="#boundaries">Out of scope</a></li>
+            <li><a href="#sources">Sources</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="doc">
+        <section id="plan" aria-labelledby="plan-title">
+          <h2 id="plan-title">Product and editorial model</h2>
+          <p class="lede">AI Coding Atlas is a hybrid reference and course for experienced software developers who are new to AI coding. Every concept stays freely browsable while learning paths provide direction, so explanations assume software-development fluency without locking any lesson.</p>
+          <ul>
+            <li><strong>Original teaching.</strong> All educational prose, examples, quiz questions, taxonomy descriptions, and graphics are original. Matt Pocock’s unlicensed dictionary is used only as research input for factual concepts; its prose and editorial arrangement are not copied or closely adapted. The inspiration is credited in the About area and relevant lesson source drawers.</li>
+            <li><strong>Voice.</strong> Direct, precise, concise, and lightly playful. No hype and no unnecessary anthropomorphism.</li>
+            <li><strong>Examples.</strong> Vendor-neutral by default. Named providers, models, or coding agents appear only when they clarify a concrete implementation, labeled as examples rather than canonical behavior.</li>
+            <li><strong>Evidence.</strong> Technical claims are verified against primary sources such as official documentation, specifications, or papers. Every lesson exposes its sources and a visible last-verified date. Source updates are reviewed as curated snapshots; there is no automated synchronization with the external dictionary.</li>
+            <li><strong>Transparency.</strong> A compact About and Sources experience explains the product’s purpose, intended audience, relationship to the source dictionary, editorial and evidence standards, privacy, and licensing.</li>
+            <li><strong>License.</strong> Code and original educational content are released under the MIT License.</li>
+          </ul>
+        </section>
+        <section id="zones" aria-labelledby="zones-title">
+          <h2 id="zones-title">Six original laboratory zones</h2>
+          <p>All 71 researched concepts ship in the initial index, reorganized into six original zones with creative names and explicit descriptive subtitles. The taxonomy is extensible, so future curated snapshots can add original concepts without an architectural rewrite.</p>
+
+          <div class="zones-grid">
+            <article class="zone-card zone-model" id="zone-model-engine" aria-labelledby="zone-model-title">
+              <header class="zone-head">
+                <span class="zone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v2M12 3v2M15 3v2M9 19v2M12 19v2M15 19v2M3 9h2M3 12h2M3 15h2M19 9h2M19 12h2M19 15h2"/></svg>
+                </span>
+                <div>
+                  <h3 id="zone-model-title">Model Engine</h3>
+                  <p class="zone-sub">How generation works</p>
+                </div>
+                <span class="zone-count">15 concepts</span>
+              </header>
+              <ul class="chips" aria-label="Model Engine concepts">
+                <li>AI</li><li>Model</li><li>Parameters</li><li>Training</li><li>Inference</li><li>Effort</li><li>Token</li><li>Next-token prediction</li><li>Non-determinism</li><li>Model provider</li><li>Model provider request</li><li>Input tokens</li><li>Output tokens</li><li>Prefix cache</li><li>Cache tokens</li>
+              </ul>
+            </article>
+
+            <article class="zone-card zone-context" id="zone-context-chamber" aria-labelledby="zone-context-title">
+              <header class="zone-head">
+                <span class="zone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M8 13h5M8 16h8"/></svg>
+                </span>
+                <div>
+                  <h3 id="zone-context-title">Context Chamber</h3>
+                  <p class="zone-sub">What the model can perceive now</p>
+                </div>
+                <span class="zone-count">7 concepts</span>
+              </header>
+              <ul class="chips" aria-label="Context Chamber concepts">
+                <li>Stateless</li><li>Context</li><li>Context window</li><li>Stateful</li><li>System prompt</li><li>Session</li><li>Turn</li>
+              </ul>
+            </article>
+
+            <article class="zone-card zone-agent" id="zone-agent-workshop" aria-labelledby="zone-agent-title">
+              <header class="zone-head">
+                <span class="zone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/><circle cx="12" cy="12" r="2"/></svg>
+                </span>
+                <div>
+                  <h3 id="zone-agent-title">Agent Workshop</h3>
+                  <p class="zone-sub">How models act through software</p>
+                </div>
+                <span class="zone-count">13 concepts</span>
+              </header>
+              <ul class="chips" aria-label="Agent Workshop concepts">
+                <li>Harness</li><li>Agent</li><li>Environment</li><li>Filesystem</li><li>Tool</li><li>Tool call</li><li>Tool result</li><li>MCP</li><li>Permission request</li><li>Permission mode</li><li>Agent mode</li><li>Sandbox</li><li>Subagent</li>
+              </ul>
+            </article>
+
+            <article class="zone-card zone-reliability" id="zone-reliability-observatory" aria-labelledby="zone-reliability-title">
+              <header class="zone-head">
+                <span class="zone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 14 4-4"/><circle cx="12" cy="14" r="1.5"/></svg>
+                </span>
+                <div>
+                  <h3 id="zone-reliability-title">Reliability Observatory</h3>
+                  <p class="zone-sub">Why outputs and long sessions fail</p>
+                </div>
+                <span class="zone-count">9 concepts</span>
+              </header>
+              <ul class="chips" aria-label="Reliability Observatory concepts">
+                <li>Sycophancy</li><li>Hallucination</li><li>Parametric knowledge</li><li>Knowledge cutoff</li><li>Contextual knowledge</li><li>Attention relationship</li><li>Attention budget</li><li>Attention degradation</li><li>Smart zone</li>
+              </ul>
+            </article>
+
+            <article class="zone-card zone-continuity" id="zone-continuity-lab" aria-labelledby="zone-continuity-title">
+              <header class="zone-head">
+                <span class="zone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="8" y="4" width="11" height="14" rx="2"/><path d="M5 8v10a2 2 0 0 0 2 2h9"/><path d="M11 9h5M11 12h5"/></svg>
+                </span>
+                <div>
+                  <h3 id="zone-continuity-title">Continuity Lab</h3>
+                  <p class="zone-sub">How work survives context boundaries</p>
+                </div>
+                <span class="zone-count">14 concepts</span>
+              </header>
+              <ul class="chips" aria-label="Continuity Lab concepts">
+                <li>Clearing</li><li>Handoff</li><li>Primary source</li><li>Secondary source</li><li>Handoff artifact</li><li>Spec</li><li>Ticket</li><li>Compaction</li><li>Autocompact</li><li>Memory system</li><li>AGENTS.md</li><li>Progressive disclosure</li><li>Context pointer</li><li>Skill</li>
+              </ul>
+            </article>
+
+            <article class="zone-card zone-human" id="zone-human-control-room" aria-labelledby="zone-human-title">
+              <header class="zone-head">
+                <span class="zone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+                </span>
+                <div>
+                  <h3 id="zone-human-title">Human Control Room</h3>
+                  <p class="zone-sub">How people steer and verify work</p>
+                </div>
+                <span class="zone-count">13 concepts</span>
+              </header>
+              <ul class="chips" aria-label="Human Control Room concepts">
+                <li>Human-in-the-loop</li><li>AFK</li><li>Automated check</li><li>Automated review</li><li>Human review</li><li>Vibe coding</li><li>Design concept</li><li>Grilling</li><li>Prototyping</li><li>DX</li><li>AX</li><li>Software factory</li><li>Dark factory</li>
+              </ul>
+            </article>
+          </div>
+
+          <p class="muted">“Flagship” identifies lesson depth, not access level. Every concept ships with a useful lesson and assessment, and no lesson is locked.</p>
+        </section>
+
+        <section id="curriculum" aria-labelledby="curriculum-title">
+          <h2 id="curriculum-title">Curriculum and lesson model</h2>
+          <p>Every concept has a stable, indexable lesson route. Fifteen foundational concepts receive deep flagship lessons; the other 56 receive short mini-lessons. All lessons remain unlocked, with prerequisite cues and recommended next steps providing direction.</p>
+
+          <h3>The 15-step foundations path</h3>
+          <p>This is the exact agreed order. It begins with the model and ends with memory systems.</p>
+          <ol class="sequence">
+            <li>Model</li>
+            <li>Token</li>
+            <li>Next-token prediction</li>
+            <li>Context</li>
+            <li>Context window</li>
+            <li>Model provider request</li>
+            <li>Harness</li>
+            <li>Agent</li>
+            <li>Tool call</li>
+            <li>Session</li>
+            <li>Non-determinism</li>
+            <li>Hallucination</li>
+            <li>Attention degradation</li>
+            <li>Compaction</li>
+            <li>Memory system</li>
+          </ol>
+
+          <h3>Lesson formats</h3>
+          <div class="format-grid">
+            <article class="format">
+              <h4>Flagship lessons · 15</h4>
+              <p>8–12 minutes each. Every flagship lesson follows eight recurring stages:</p>
+              <ol class="stages">
+                <li>Why it matters</li>
+                <li>Mental model</li>
+                <li>Guided visual</li>
+                <li>Concrete example</li>
+                <li>Misconception</li>
+                <li>Related concepts</li>
+                <li>Assessment</li>
+                <li>Sources</li>
+              </ol>
+            </article>
+            <article class="format">
+              <h4>Mini-lessons · 56</h4>
+              <p>2–4 minutes each, covering every remaining concept with:</p>
+              <ul>
+                <li>An original definition and why it matters</li>
+                <li>A compact visual explanation</li>
+                <li>A concrete example</li>
+                <li>One quick-check</li>
+              </ul>
+            </article>
+          </div>
+
+          <h3>Paths and lesson metadata</h3>
+          <ul>
+            <li><strong>Learning paths.</strong> The flagship foundations path plus six zone-based mini-paths. Prerequisite cues and recommended next steps guide open exploration without gating. The homepage’s primary action starts the foundations path; Explore and atlas entry points remain visible alternatives.</li>
+            <li><strong>Authoring.</strong> The spec calls for typed MDX collections so lessons combine validated metadata, prose, and interactive components.</li>
+            <li><strong>Required metadata.</strong> Stable identity, title, concise description, zone, depth, relationships, prerequisites, learning outcomes, verification date, sources, visual type, quiz data, and estimated duration.</li>
+          </ul>
+        </section>
+        <section id="explore" aria-labelledby="explore-title">
+          <h2 id="explore-title">Explore and related concepts</h2>
+          <p>Explore is one destination with two modes that share search and filters, so learners can switch between a conventional list and a relationship atlas without losing context.</p>
+
+          <div class="mode-grid">
+            <article class="mode">
+              <h3>Searchable dictionary</h3>
+              <ul>
+                <li>Fuzzy search across term names and descriptions.</li>
+                <li>Filters for zone, content depth, mastery state, and relationship context.</li>
+                <li>Responsive, keyboard-operable list and cards.</li>
+              </ul>
+            </article>
+            <article class="mode">
+              <h3>2.5D relationship atlas</h3>
+              <ul>
+                <li>Shows all 71 concepts, with local-neighborhood focus to manage complexity.</li>
+                <li>Labeled relationship paths, pan, zoom, focus, and reset controls.</li>
+                <li>Search results move focus to the matching concept; readable and controllable on small screens.</li>
+                <li>A textual alternative preserves meaning without relying on spatial layout.</li>
+              </ul>
+            </article>
+          </div>
+          <p>“2.5D” means a readable two-dimensional layout enhanced with scale, layering, shadows, animated paths, and focus transitions — not perspective navigation through an unlabeled 3D cloud.</p>
+
+          <h3>Related concepts without losing your place</h3>
+          <ol>
+            <li>Hover or keyboard focus reveals a concise preview of the related term.</li>
+            <li>Activation opens a side panel with its compact visual and immediate relationships. On narrow screens the panel becomes a bottom sheet.</li>
+            <li>An explicit action opens the related term’s full lesson. Closing the preview restores focus and preserves the learner’s lesson position.</li>
+          </ol>
+
+          <h3>Shell and Lab Notebook</h3>
+          <ul>
+            <li><strong>Top-level shell.</strong> Home, Explore, Paths, term lessons, and About/Sources. The visible header emphasizes Explore and Paths plus a global Lab Notebook progress control.</li>
+            <li><strong>Lab Notebook.</strong> A global drawer rather than a standalone top-level destination. It summarizes path, zone, completion, and mastery progress and hosts export, import, and reset.</li>
+          </ul>
+        </section>
+
+        <section id="design" aria-labelledby="design-title">
+          <h2 id="design-title">Visual identity and motion</h2>
+          <p>The visual identity is a tactile toy laboratory: warm paper-like surfaces, dark ink text, cobalt, vermilion, yellow, and mint, with modular objects, connectors, labels, and dimensional shadows.</p>
+          <ul>
+            <li><strong>Theme.</strong> Light-first default with a complete optional dark theme. Theme preference persists locally.</li>
+            <li><strong>Typography.</strong> A distinctive editorial variable sans paired with a monospaced face for system labels and mechanical details.</li>
+            <li><strong>Visual grammar.</strong> Tokens, containers, paths, gates, tools, context layers, state labels, and relationship lines. Precise instructional diagrams use accessible SVG and semantic HTML; reusable primitives and design tokens keep 71 lessons visually coherent.</li>
+            <li><strong>Motion.</strong> GSAP handles explanatory state transitions, sequencing, and restrained scroll reveals. Explicit controls dominate complex teaching interactions, scroll is never hijacked, and motion demonstrates state changes and flows. Motion is reduced or replaced according to system preference.</li>
+            <li><strong>Three.js scenes (5).</strong> Selective scenes cover generation mechanics; the context chamber; the agent/tool loop; attention degradation and compaction; and persistent memory systems. They use authored camera states with limited optional orbit or drag exploration after a guided step, never unrestricted 3D sandboxes.</li>
+            <li><strong>Equivalent 2D.</strong> Every WebGL scene has an equivalent 2D explanation for reduced motion, low capability, or rendering failure. Scenes follow a common lifecycle and cleanup contract so navigation leaks no render loops or event handlers.</li>
+            <li><strong>Performance by default.</strong> Nonessential 3D and animation code is excluded from initial page loads and loaded only where used; ordinary lesson reading stays lightweight.</li>
+            <li><strong>Working agreements.</strong> Official GSAP skills are installed globally before implementation, and the existing Matt Pocock <code>teach</code> skill is explicitly loaded when producing educational content.</li>
+          </ul>
+        </section>
+
+        <section id="progress" aria-labelledby="progress-title">
+          <h2 id="progress-title">Assessment, progress, and privacy</h2>
+          <div class="format-grid">
+            <article class="format">
+              <h3>Quizzes and mastery</h3>
+              <ul>
+                <li>Authored, deterministic, source-reviewed questions ship with static content. The site makes no runtime model API calls.</li>
+                <li>Each mini-lesson has one quick-check. Each flagship lesson has five varied scenario questions emphasizing application and misconception diagnosis.</li>
+                <li>Immediate feedback explains correct reasoning and relevant incorrect alternatives. Retries are unlimited.</li>
+                <li>A score of at least 80% marks the lesson mastered.</li>
+              </ul>
+            </article>
+            <article class="format">
+              <h3>Viewed, mastered, and local</h3>
+              <ul>
+                <li>Viewed/completed is distinct from mastered. Completion reflects meaningful passage through the lesson interaction; mastery reflects the quiz threshold.</li>
+                <li>All content remains open regardless of progress or mastery.</li>
+                <li>Progress and theme state live in the browser. No account is needed, and there is no cloud sync.</li>
+                <li>The Lab Notebook visualizes path, zone, completion, and mastery progress without points, leaderboards, streaks, achievements, or pressure mechanics.</li>
+              </ul>
+            </article>
+          </div>
+
+          <h3>Export, import, and reset</h3>
+          <p>Learners can export their Lab Notebook as JSON, import a valid export on another browser or device, and reset all local learning data deliberately. Imports are versioned and validated before changing stored state; malformed or incompatible imports are rejected atomically with a useful explanation.</p>
+
+          <h3>Analytics and privacy boundary</h3>
+          <ul>
+            <li>Plausible collects aggregate page views and anonymous learning events for lesson starts, lesson completions, quiz mastery, atlas use, and path starts.</li>
+            <li>Events never include quiz answers, exported progress, personal identifiers, or free-form content.</li>
+            <li>Analytics use a documented event vocabulary and are production opt-in; preview, development, and automated-test builds keep Plausible disabled.</li>
+            <li>No user accounts, authentication, social profiles, leaderboards, or cross-user features.</li>
+          </ul>
+        </section>
+        <section id="build" aria-labelledby="build-title">
+          <h2 id="build-title">Technical architecture and release</h2>
+          <div class="format-grid">
+            <article class="format">
+              <h3>Stack and boundaries</h3>
+              <ul>
+                <li>Astro with static output, typed MDX content collections, vanilla TypeScript interactive islands/custom elements, native CSS with cascade layers and design tokens, Three.js, and GSAP.</li>
+                <li>No React, Vue, Svelte, hosted CMS, user-account service, application database, or runtime AI service for the initial release.</li>
+                <li>pnpm manages dependencies and scripts; ESLint and Prettier handle linting and formatting, including Astro and MDX content.</li>
+                <li>Client state uses small framework-free modules with explicit serialization boundaries; the progress export format includes a schema version.</li>
+                <li>Online-first and PWA-compatible in structure, but no service worker or offline cache in the initial release.</li>
+              </ul>
+            </article>
+            <article class="format">
+              <h3>Accessibility and compatibility</h3>
+              <ul>
+                <li>Semantic HTML, keyboard operability, visible focus, sufficient contrast, accessible control names, status announcements, and reduced-motion support.</li>
+                <li>Essential meaning never exists only in animation, color, canvas, hover, or pointer interactions. Interactive graphics have textual equivalents; WebGL has equivalent 2D teaching states.</li>
+                <li>Panels and sheets manage focus, restore focus on close, close predictably, and prevent background interaction when modal.</li>
+                <li>Core navigation, lessons, quizzes, atlas controls, related-term exploration, and the Lab Notebook work on mobile and desktop.</li>
+                <li>Target browsers: current and previous major releases of Chrome, Safari, Firefox, and Edge.</li>
+              </ul>
+            </article>
+          </div>
+
+          <h3>SEO, performance, and hosting</h3>
+          <ul>
+            <li><strong>Discoverability.</strong> Every lesson has a unique indexable route with accurate titles, descriptions, social metadata, canonical URL, sitemap, and structured data appropriate for educational term pages. The canonical site URL is centralized behind placeholder configuration until a deployment URL or custom domain is approved.</li>
+            <li><strong>Performance target.</strong> Lighthouse performance of at least 90 on representative mobile hardware alongside strong Core Web Vitals. 3D, atlas, and lesson-specific interaction code is lazy-loaded; rendering favors transforms and opacity.</li>
+            <li><strong>Deployment target.</strong> A static build and deployment configuration for Cloudflare Pages. Publication pauses for explicit Cloudflare authorization; no credentials or infrastructure access are assumed, and no login, DNS change, or public deployment happens before approval.</li>
+            <li><strong>Repository.</strong> The spec initializes the project as a local Git repository; a GitHub remote is not part of implementation unless separately authorized.</li>
+          </ul>
+        </section>
+
+        <section id="tests" aria-labelledby="tests-title">
+          <h2 id="tests-title">Testing strategy</h2>
+          <p>Tests assert externally observable behavior and durable content contracts, not internal component structure, private methods, CSS class names, animation frame values, or Three.js scene-graph implementation details.</p>
+
+          <div class="mode-grid">
+            <article class="mode">
+              <h3>Built-site browser seam</h3>
+              <p>A production-like static build served locally and exercised with Playwright.</p>
+              <ul>
+                <li>First-time path from homepage to the first foundations lesson, progression, related-term preview/panel/full navigation, quiz feedback, mastery, Notebook updates, and resuming after reload.</li>
+                <li>Explore list/atlas switching, fuzzy search, zone/depth/mastery filters, atlas focus, and opening a term from both modes.</li>
+                <li>Progress export, valid import, invalid import rejection, and deliberate reset.</li>
+                <li>Theme persistence, narrow-screen panel behavior, keyboard navigation, focus restoration, and reduced-motion behavior.</li>
+                <li>Representative WebGL success and fallback at the user-visible boundary, plus automated accessibility checks on shell, Explore, flagship lesson, mini-lesson, quiz feedback, panel/sheet, and Lab Notebook states.</li>
+              </ul>
+            </article>
+            <article class="mode">
+              <h3>Content contract seam</h3>
+              <p>Validated at build/unit level with Vitest and Astro’s content validation.</p>
+              <ul>
+                <li>Exactly 71 unique initial concepts, six valid zones, stable unique identifiers and routes, and no unresolved relationships.</li>
+                <li>The exact 15-term foundations sequence, with every referenced prerequisite and next step present.</li>
+                <li>Required metadata, learning stages, at least one valid source, and a verification date on every lesson.</li>
+                <li>One valid quick-check per mini-lesson and five valid questions per flagship lesson, each with a determinable correct outcome and explanatory feedback.</li>
+                <li>Mastery threshold behavior, viewed-versus-mastered transitions, progress schema migration/validation, export/import round trips, malformed import rejection, and analytics event names plus payload privacy boundary.</li>
+              </ul>
+            </article>
+          </div>
+          <p>Build validation includes Astro type/content checks, linting, formatting checks, unit tests, a production build, and browser tests. Performance validation inspects representative page bundles and Lighthouse results, with special attention to keeping Three.js absent from ordinary non-3D initial loads.</p>
+        </section>
+
+        <section id="boundaries" aria-labelledby="boundaries-title">
+          <h2 id="boundaries-title">Out of scope and explicit boundaries</h2>
+          <p>The agreement rules out the following for the initial release:</p>
+          <ul>
+            <li>Copying or closely adapting prose, examples, or editorial arrangement from Matt Pocock’s unlicensed source repository.</li>
+            <li>User accounts, authentication, cloud-synchronized progress, social profiles, leaderboards, or cross-user features.</li>
+            <li>Runtime AI-generated lessons, quizzes, grading, explanations, or a hosted AI tutor; bring-your-own-model-key functionality.</li>
+            <li>A hosted CMS or nontechnical publishing workflow; automatic synchronization with the source dictionary.</li>
+            <li>More than the agreed 71 initial concepts during the first release.</li>
+            <li>A bespoke WebGL scene for every lesson, a true 3D global relationship graph, or unrestricted 3D sandbox controls.</li>
+            <li>A full offline/PWA implementation or service worker; native mobile applications; legacy browsers outside the agreed modern evergreen range.</li>
+            <li>Gamification such as points, streaks, achievements, competition, or notifications; adaptive quiz generation or personalized algorithmic learning paths.</li>
+            <li>Comments, discussion forums, cohorts, instructor dashboards, or classroom management.</li>
+            <li>A custom domain purchase or DNS migration; publishing to Cloudflare before explicit authorization; creating or connecting a GitHub remote as part of site implementation.</li>
+            <li>A guarantee of comprehensive bespoke screen-reader narration for every spatial detail beyond the required textual equivalents and launch accessibility safeguards.</li>
+          </ul>
+          <div class="callout">
+            <div class="callout-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              Release boundary
+            </div>
+            <p>Actual publication pauses for explicit Cloudflare authorization. No credentials or infrastructure access are assumed, and implementation and publication stop before Cloudflare login, credential use, DNS changes, or public deployment.</p>
+          </div>
+        </section>
+        <section id="sources" aria-labelledby="sources-title">
+          <h2 id="sources-title">Sources</h2>
+          <ul class="source-list">
+            <li>
+              <span class="source-title"><a href="./specs/ai-coding-atlas.md">docs/specs/ai-coding-atlas.md</a> — agreed specification</span>
+              <span class="source-meta">Product, implementation, testing, and out-of-scope decisions summarized on this page. Also on GitHub: <a href="https://github.com/franc014/ai-graphical-dictionary/blob/main/docs/specs/ai-coding-atlas.md">franc014/ai-graphical-dictionary</a>.</span>
+            </li>
+            <li>
+              <span class="source-title"><a href="https://github.com/franc014/ai-graphical-dictionary/issues">GitHub issue tracker</a> — 35 issues</span>
+              <span class="source-meta">All open and labeled <code>ready-for-agent</code> when captured. The tracker remains the authoritative backlog. Useful entry points: <a href="https://github.com/franc014/ai-graphical-dictionary/issues/26">#26 paths</a>, <a href="https://github.com/franc014/ai-graphical-dictionary/issues/6">#6 atlas</a>, <a href="https://github.com/franc014/ai-graphical-dictionary/issues/32">#32 provenance</a>, <a href="https://github.com/franc014/ai-graphical-dictionary/issues/34">#34 analytics</a>.</span>
+            </li>
+            <li>
+              <span class="source-title">Document state</span>
+              <span class="source-meta">Captured 22 December 2026. <code>main</code> contains only repository setup and docs; the spec at HEAD matches the summarized agreement. No implementation is present in the repository; work starts from scratch.</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="page-footer">
+    <div class="wrap footer-inner">
+      <p>An independent summary of the agreed implementation. The specification and issue tracker remain authoritative.</p>
+      <p><a href="#top">Back to top</a></p>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById("theme-toggle");
+
+      if (toggle) {
+        var syncTheme = function () {
+          toggle.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+        };
+        toggle.addEventListener("click", function () {
+          var next = root.dataset.theme === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem("atlas-summary-theme", next);
+          } catch (error) {}
+          syncTheme();
+        });
+        syncTheme();
+      }
+
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[href^='#']"));
+      var sections = tocLinks
+        .map(function (link) {
+          return document.querySelector(link.getAttribute("href"));
+        })
+        .filter(Boolean);
+
+      if ("IntersectionObserver" in window && sections.length) {
+        var setCurrent = function (id) {
+          tocLinks.forEach(function (link) {
+            if (link.getAttribute("href") === "#" + id) {
+              link.setAttribute("aria-current", "true");
+            } else {
+              link.removeAttribute("aria-current");
+            }
+          });
+        };
+
+        var observer = new IntersectionObserver(
+          function (entries) {
+            var visible = entries
+              .filter(function (entry) {
+                return entry.isIntersecting;
+              })
+              .sort(function (a, b) {
+                return a.boundingClientRect.top - b.boundingClientRect.top;
+              });
+            if (visible.length) {
+              setCurrent(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-15% 0px -65% 0px", threshold: 0 }
+        );
+
+        sections.forEach(function (section) {
+          observer.observe(section);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
