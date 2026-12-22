@@ -12,7 +12,7 @@ Build **AI Coding Atlas**, a static-first interactive learning website for exper
 
 Fifteen foundational concepts will receive deep, 8–12 minute flagship lessons. The remaining concepts will receive original 2–4 minute mini-lessons. Every lesson will include a graphical explanation, concrete example, related concepts, primary-source citations, a visible verification date, and at least one authored knowledge check. Five conceptual systems will receive selective Three.js scenes; precise instructional diagrams will otherwise use accessible SVG and HTML enhanced by GSAP explanatory motion.
 
-The experience will use a playful tactile-laboratory identity without sacrificing editorial clarity. It will be deployable as a static Astro site to Cloudflare Pages, use Plausible for anonymous aggregate learning events, and keep all personal progress in the learner's browser.
+The experience will use a playful tactile-laboratory identity without sacrificing editorial clarity, and all learner-facing text will use plain, human-centered vocabulary so every term is easy to understand. It will be deployable as a static Astro site to Cloudflare Pages, use Plausible for anonymous aggregate learning events, and keep all personal progress in the learner's browser.
 
 ## User Stories
 
@@ -116,6 +116,7 @@ The experience will use a playful tactile-laboratory identity without sacrificin
 98. As a maintainer, I want code and content released under MIT, so that the project's reuse terms are explicit.
 99. As a maintainer, I want the original inspiration credited in the About area and relevant lesson sources, so that provenance is transparent.
 100. As a project owner, I want deployment to pause for explicit Cloudflare authorization, so that publishing never assumes access to external infrastructure.
+101. As a learner, I want every explanation, interface label, and message written in plain, human-centered language, so that I can understand each term easily without decoding unexplained jargon.
 
 ## Implementation Decisions
 
@@ -126,7 +127,11 @@ The experience will use a playful tactile-laboratory identity without sacrificin
 - The product is a hybrid reference and course: all concepts remain freely browsable while learning paths provide guidance.
 - All educational prose, examples, quiz questions, taxonomy descriptions, and graphics will be original. The source dictionary may be used as research input for factual concepts, but its prose and editorial arrangement will not be copied or closely adapted.
 - The source inspiration will be credited in the About experience and where relevant in lesson source drawers.
-- The editorial voice will be direct, precise, concise, and lightly playful. It will avoid hype and unnecessary anthropomorphism.
+- The editorial voice will be direct, precise, concise, lightly playful, and human-centered. It will avoid hype, unexplained jargon, and unnecessary anthropomorphism.
+- All learner-facing text will use human-centered vocabulary: plain, everyday words first, with each technical term explained in context before it is relied on. This applies to lesson prose, definitions, examples, quiz questions and feedback, interface labels, navigation, buttons, empty and error states, tooltips, metadata descriptions, and the About/Sources experience.
+- Every concept will have a plain-language definition in ordinary words, without circular references or unexplained jargon. Established technical names will remain for precision, but each will be introduced with a human-readable explanation, and acronyms or abbreviations will be spelled out on first use.
+- Wording will be people-first and direct: address the learner as “you,” describe people and work in concrete terms, and avoid vague tech-speak, internal shorthand, hype, and unnecessary anthropomorphism. Terminology will stay consistent across the dictionary, atlas, lessons, quizzes, and navigation.
+- Explanations will assume the agreed audience's software-development fluency but no prior AI-coding knowledge. Readability will favor short sentences, active voice, and concrete software-work examples.
 - Examples will be vendor-neutral by default. Named providers, models, or coding agents may appear when they clarify a concrete implementation and will be labeled as examples rather than canonical behavior.
 - Technical claims will be verified against primary sources such as official documentation, specifications, or papers. Every lesson will expose sources and a last-verified date.
 - Source updates will be reviewed as curated snapshots. There will be no automated synchronization with the external dictionary.
@@ -156,9 +161,10 @@ The experience will use a playful tactile-laboratory identity without sacrificin
 - Fifteen flagship lessons will form the initial foundations path in this order: Model; Token; Next-token prediction; Context; Context window; Model provider request; Harness; Agent; Tool call; Session; Non-determinism; Hallucination; Attention degradation; Compaction; Memory system.
 - A focused flagship lesson will target 8–12 minutes. It will follow eight recurring stages: why it matters; mental model; guided visual; concrete example; misconception; related concepts; assessment; sources.
 - The other 56 concepts will receive 2–4 minute mini-lessons. Each will contain an original definition, why it matters, a compact visual explanation, a concrete example, and one quick-check.
+- Every flagship and mini-lesson will open with a plain-language definition and define or link prerequisite terms on first use; examples, misconceptions, quiz questions, answer choices, and feedback will use the same human-centered vocabulary.
 - Learning paths will include the flagship foundations path and zone-based mini-paths.
 - Content will be authored as typed MDX collections so lessons can combine validated metadata, prose, and interactive components.
-- Required metadata will include stable identity, title, concise description, zone, depth, relationships, prerequisites, learning outcomes, verification date, sources, visual type, quiz data, and estimated duration.
+- Required metadata will include stable identity, title, concise plain-language description, zone, depth, relationships, prerequisites, learning outcomes, verification date, sources, visual type, quiz data, and estimated duration.
 
 ### Relationship and atlas interactions
 
@@ -200,6 +206,7 @@ The experience will use a playful tactile-laboratory identity without sacrificin
 - Interactive graphics will provide textual equivalents. WebGL content will provide equivalent 2D teaching states.
 - Panels and sheets will manage focus, restore focus on close, close predictably, and prevent background interaction when modal.
 - Core navigation, lessons, quizzes, atlas controls, related-term exploration, and the Lab Notebook will work across mobile and desktop layouts.
+- Plain-language, human-centered copy will be treated as part of accessibility: labels, instructions, feedback, and error messages will say what happened and what to do next in words a learner can understand on first reading.
 - The target browser range is the current and previous major releases of Chrome, Safari, Firefox, and Edge.
 
 ### Technical architecture
@@ -238,6 +245,7 @@ The experience will use a playful tactile-laboratory identity without sacrificin
 - Content contract tests will require exactly 71 unique initial concepts, six valid zones, stable unique identifiers, valid routes, and no unresolved relationships.
 - Content contract tests will require the exact 15-term foundations sequence and verify that every referenced prerequisite and next step exists.
 - Content contract tests will verify that all lessons contain required metadata, learning stages, at least one valid source, and a verification date.
+- Content contract tests will require every concept to include a non-empty plain-language description and lesson definition. Editorial review will check learner-facing prose, quiz feedback, interface copy, and metadata for human-centered vocabulary, defined or linked prerequisite terms, expanded acronyms, and consistent terminology.
 - Content contract tests will require one valid quick-check for each mini-lesson and five valid questions for each flagship lesson. Every question must have a determinable correct outcome and explanatory feedback.
 - Unit tests will cover mastery threshold behavior, viewed-versus-mastered transitions, progress schema migration/validation, export/import round trips, and rejection of incompatible or malformed progress data.
 - Analytics tests will verify the documented event names and payload privacy boundary without calling the live analytics service.
@@ -274,5 +282,6 @@ The experience will use a playful tactile-laboratory identity without sacrificin
 - “Flagship” identifies lesson depth, not access level. Every concept ships with a useful lesson and assessment, and no lesson is locked.
 - “2.5D atlas” means a readable two-dimensional relationship layout enhanced with scale, layering, shadows, animated paths, and focus transitions; it does not mean perspective navigation through an unlabeled 3D cloud.
 - “Equivalent 2D fallback” means preserving the instructional states and explanation, not merely showing a decorative screenshot.
+- “Human-centered vocabulary” means writing learner-facing text in plain, everyday words: introduce each AI-coding term with a clear explanation before relying on it, keep established technical names for precision, use people-first wording addressed to the learner, and avoid unexplained jargon, internal shorthand, hype, or vague tech-speak across lessons, quizzes, navigation, errors, metadata, and the About experience.
 - The placeholder canonical URL must be replaced before public indexing is enabled on the final production domain.
 - The tracker conventions require this specification to be published as a GitHub issue with the `ready-for-agent` label. The current workspace is not a Git repository and has no configured remote, so a target GitHub repository cannot currently be inferred for publication.

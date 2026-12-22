@@ -1332,10 +1332,13 @@
       <div class="doc">
         <section id="plan" aria-labelledby="plan-title">
           <h2 id="plan-title">Product and editorial model</h2>
-          <p class="lede">AI Coding Atlas is a hybrid reference and course for experienced software developers who are new to AI coding. Every concept stays freely browsable while learning paths provide direction, so explanations assume software-development fluency without locking any lesson.</p>
+          <p class="lede">AI Coding Atlas is a hybrid reference and course for experienced software developers who are new to AI coding. Every concept stays freely browsable while learning paths provide direction, so explanations assume software-development fluency without locking any lesson. All learner-facing text uses plain, human-centered vocabulary so every term is easy to understand.</p>
           <ul>
             <li><strong>Original teaching.</strong> All educational prose, examples, quiz questions, taxonomy descriptions, and graphics are original. Matt Pocock’s unlicensed dictionary is used only as research input for factual concepts; its prose and editorial arrangement are not copied or closely adapted. The inspiration is credited in the About area and relevant lesson source drawers.</li>
-            <li><strong>Voice.</strong> Direct, precise, concise, and lightly playful. No hype and no unnecessary anthropomorphism.</li>
+            <li><strong>Voice.</strong> Direct, precise, concise, lightly playful, and human-centered. No hype, unexplained jargon, or unnecessary anthropomorphism.</li>
+            <li><strong>Human-centered vocabulary.</strong> Plain, everyday words first, with each technical term explained in context before it is relied on. Applies to lesson prose, definitions, examples, quiz questions and feedback, interface labels, navigation, buttons, empty and error states, tooltips, metadata descriptions, and the About/Sources experience.</li>
+            <li><strong>Plain-language definitions.</strong> Every concept has a plain-language definition in ordinary words without circular references or unexplained jargon. Established technical names stay for precision, each introduced with a human-readable explanation; acronyms and abbreviations are spelled out on first use.</li>
+            <li><strong>People-first wording.</strong> Address the learner as “you,” describe people and work in concrete terms, and avoid vague tech-speak, internal shorthand, hype, and unnecessary anthropomorphism. Terminology stays consistent across the dictionary, atlas, lessons, quizzes, and navigation. Explanations assume software-development fluency but no prior AI-coding knowledge; readability favors short sentences, active voice, and concrete software-work examples.</li>
             <li><strong>Examples.</strong> Vendor-neutral by default. Named providers, models, or coding agents appear only when they clarify a concrete implementation, labeled as examples rather than canonical behavior.</li>
             <li><strong>Evidence.</strong> Technical claims are verified against primary sources such as official documentation, specifications, or papers. Every lesson exposes its sources and a visible last-verified date. Source updates are reviewed as curated snapshots; there is no automated synchronization with the external dictionary.</li>
             <li><strong>Transparency.</strong> A compact About and Sources experience explains the product’s purpose, intended audience, relationship to the source dictionary, editorial and evidence standards, privacy, and licensing.</li>
@@ -1503,7 +1506,8 @@
           <ul>
             <li><strong>Learning paths.</strong> The flagship foundations path plus six zone-based mini-paths. Prerequisite cues and recommended next steps guide open exploration without gating. The homepage’s primary action starts the foundations path; Explore and atlas entry points remain visible alternatives.</li>
             <li><strong>Authoring.</strong> The spec calls for typed MDX collections so lessons combine validated metadata, prose, and interactive components.</li>
-            <li><strong>Required metadata.</strong> Stable identity, title, concise description, zone, depth, relationships, prerequisites, learning outcomes, verification date, sources, visual type, quiz data, and estimated duration.</li>
+            <li><strong>Plain-language lessons.</strong> Every flagship and mini-lesson opens with a plain-language definition and defines or links prerequisite terms on first use; examples, misconceptions, quiz questions, answer choices, and feedback use the same human-centered vocabulary.</li>
+            <li><strong>Required metadata.</strong> Stable identity, title, concise plain-language description, zone, depth, relationships, prerequisites, learning outcomes, verification date, sources, visual type, quiz data, and estimated duration.</li>
           </ul>
         </section>
         <section id="explore" aria-labelledby="explore-title">
@@ -1611,6 +1615,7 @@
               <h3>Accessibility and compatibility</h3>
               <ul>
                 <li>Semantic HTML, keyboard operability, visible focus, sufficient contrast, accessible control names, status announcements, and reduced-motion support.</li>
+                <li>Plain-language, human-centered copy is treated as part of accessibility: labels, instructions, feedback, and error messages say what happened and what to do next in words a learner can understand on first reading.</li>
                 <li>Essential meaning never exists only in animation, color, canvas, hover, or pointer interactions. Interactive graphics have textual equivalents; WebGL has equivalent 2D teaching states.</li>
                 <li>Panels and sheets manage focus, restore focus on close, close predictably, and prevent background interaction when modal.</li>
                 <li>Core navigation, lessons, quizzes, atlas controls, related-term exploration, and the Lab Notebook work on mobile and desktop.</li>
@@ -1651,6 +1656,7 @@
                 <li>Exactly 71 unique initial concepts, six valid zones, stable unique identifiers and routes, and no unresolved relationships.</li>
                 <li>The exact 15-term foundations sequence, with every referenced prerequisite and next step present.</li>
                 <li>Required metadata, learning stages, at least one valid source, and a verification date on every lesson.</li>
+                <li>Every concept includes a non-empty plain-language description and lesson definition; editorial review checks learner-facing prose, quiz feedback, interface copy, and metadata for human-centered vocabulary, defined or linked prerequisite terms, expanded acronyms, and consistent terminology.</li>
                 <li>One valid quick-check per mini-lesson and five valid questions per flagship lesson, each with a determinable correct outcome and explanatory feedback.</li>
                 <li>Mastery threshold behavior, viewed-versus-mastered transitions, progress schema migration/validation, export/import round trips, malformed import rejection, and analytics event names plus payload privacy boundary.</li>
               </ul>
